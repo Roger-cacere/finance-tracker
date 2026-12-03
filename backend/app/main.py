@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.configuration.settings import settings
 from app.database_connection import database_engine
+from app.routers.user_router import router as user_router
 
 
 app = FastAPI(
@@ -12,6 +13,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.include_router(user_router)
 
 @app.get("/")
 def root():
