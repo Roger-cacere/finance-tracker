@@ -10,6 +10,11 @@ from app.security.password_security import hash_password
 class EmailAlreadyRegisteredError(Exception):
     pass
 
+def get_user_by_id(
+    database_session: Session,
+    user_id: int
+) -> User | None:
+    return database_session.get(User, user_id)
 
 def get_user_by_email(
     database_session: Session,

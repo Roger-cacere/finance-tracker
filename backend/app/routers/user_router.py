@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from app.models.user import User
+from app.security.authentication_dependency import get_current_user
 
 from app.database_connection import get_database_session
 from app.schemas.user_schema import (
@@ -76,3 +78,12 @@ def login_user(
     return TokenResponse(
         access_token=access_token
     )
+
+@router.get(
+    "/me",
+    response_model=UserResponse
+)
+def get_authenticated_user(
+    current_user: User = Depends(get_current_user)
+) -> UserResponse:
+    return UserResponse.model_validate(current_user)
