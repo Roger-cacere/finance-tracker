@@ -1,34 +1,4 @@
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #f8fafc;
-  background-color: #0f172a;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: wait;
-}
+@import "./styles/variables.css";
+@import "./styles/global.css";
+@import "./styles/components.css";
+@import "./styles/auth.css";

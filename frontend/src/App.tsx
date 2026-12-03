@@ -1,75 +1,56 @@
-import { useState } from "react";
 import {
-  getApiHealth,
-  getDatabaseHealth,
-} from "./services/healthService";
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
+import { Toaster } from "sonner";
+import { useTheme } from "./hooks/useTheme";
+import { WelcomePage } from "./pages/WelcomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { PublicRoute } from "./routes/PublicRoute";
 import "./App.css";
 
 function App() {
-  const [apiStatus, setApiStatus] = useState("Sin comprobar");
-  const [databaseStatus, setDatabaseStatus] = useState("Sin comprobar");
-  const [isLoading, setIsLoading] = useState(false);
-
-  async function checkConnections() {
-    setIsLoading(true);
-
-    const [apiResult, databaseResult] = await Promise.allSettled([
-      getApiHealth(),
-      getDatabaseHealth(),
-    ]);
-
-    setApiStatus(
-      apiResult.status === "fulfilled" &&
-        apiResult.value.status === "ok"
-        ? "Conectada"
-        : "Error de conexión"
-    );
-
-    setDatabaseStatus(
-      databaseResult.status === "fulfilled" &&
-        databaseResult.value.database === "connected"
-        ? "Conectada"
-        : "Error de conexión"
-    );
-
-    setIsLoading(false);
-  }
+  const { theme } = useTheme();
 
   return (
-    <main className="connection-page">
-      <section className="connection-card">
-        <span className="project-label">FINANCE TRACKER</span>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<PublicRoute />}>
+          <Route path="/" element={<WelcomePage />} />
 
-        <h1>Estado del sistema</h1>
+          <Route path="/login" element={<LoginPage />} />
 
-        <p className="connection-description">
-          Comprobá la comunicación entre los servicios.
-        </p>
+          <Route
+            path="/register"
+            element={<RegisterPage />}
+          />
+        </Route>
 
-        <div className="connection-status">
-          <span>Frontend React</span>
-          <strong>Activo</strong>
-        </div>
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/dashboard"
+            element={<DashboardPage />}
+          />
+        </Route>
 
-        <div className="connection-status">
-          <span>Backend FastAPI</span>
-          <strong>{apiStatus}</strong>
-        </div>
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Routes>
 
-        <div className="connection-status">
-          <span>Base de datos PostgreSQL</span>
-          <strong>{databaseStatus}</strong>
-        </div>
-
-        <button
-          type="button"
-          onClick={checkConnections}
-          disabled={isLoading}
-        >
-          {isLoading ? "Comprobando..." : "Comprobar conexión"}
-        </button>
-      </section>
-    </main>
+      <Toaster
+        theme={theme}
+        position="top-right"
+        richColors
+        closeButton
+      />
+    </BrowserRouter>
   );
 }
 

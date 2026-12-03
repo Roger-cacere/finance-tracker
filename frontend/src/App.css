@@ -1,67 +1,103 @@
-.connection-page {
+.welcome-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 40px;
+}
+
+.welcome-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 48px 24px 100px;
+  text-align: center;
+}
+
+.welcome-icon {
   display: grid;
   place-items: center;
-  padding: 24px;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 28px;
+  border-radius: 24px;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
-.connection-card {
-  width: 100%;
-  max-width: 520px;
-  padding: 32px;
-  background-color: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 20px;
-}
-
-.project-label {
-  color: #34d399;
+.welcome-label {
+  color: var(--color-primary);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
 }
 
-.connection-card h1 {
-  margin: 12px 0;
-  font-size: 30px;
+.welcome-content h1 {
+  margin: 20px 0;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -2px;
 }
 
-.connection-description {
-  color: #94a3b8;
-  margin-bottom: 28px;
+.welcome-content h1 span {
+  color: var(--color-primary);
 }
 
-.connection-status {
+.welcome-content p {
+  max-width: 520px;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.welcome-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
-  padding: 18px 0;
-  border-bottom: 1px solid #334155;
-  font-size: 14px;
+  margin-top: 32px;
 }
 
-.connection-status strong {
-  color: #34d399;
+.welcome-security {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
 }
 
-.connection-card button {
-  width: 100%;
-  margin-top: 28px;
-  padding: 14px;
-  border: none;
-  border-radius: 10px;
-  background-color: #34d399;
-  color: #052e25;
-  font-weight: 700;
-  transition: background-color 0.2s;
+.welcome-security svg {
+  color: var(--color-primary);
 }
 
-.connection-card button:hover {
-  background-color: #10b981;
-}
+@media (max-width: 600px) {
+  .welcome-header {
+    padding: 20px;
+  }
 
-.connection-card button:disabled {
-  opacity: 0.6;
+  .welcome-content {
+    padding: 32px 20px 64px;
+  }
+
+  .welcome-actions {
+    width: 100%;
+  }
+
+  .welcome-actions .button {
+    width: 100%;
+  }
 }
