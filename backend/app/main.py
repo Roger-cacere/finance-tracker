@@ -8,12 +8,21 @@ from app.routers.user_router import router as user_router
 from app.routers.category_router import router as category_router
 from app.routers.transaction_router import router as transaction_router
 from app.routers.dashboard_router import router as dashboard_router
+from fastapi.middleware.cors import CORSMiddleware
 
 
 app = FastAPI(
     title=settings.APP_NAME,
     description="API for personal finance management",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.FRONTEND_ORIGIN],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"]
 )
 
 app.include_router(user_router)

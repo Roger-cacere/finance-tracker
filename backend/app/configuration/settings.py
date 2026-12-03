@@ -24,6 +24,8 @@ class Settings(BaseSettings):
         gt=0
     )
 
+    FRONTEND_ORIGIN: str = "http://localhost:5173"
+
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIRECTORY / ".env",
         env_file_encoding="utf-8"
