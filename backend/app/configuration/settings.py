@@ -3,6 +3,7 @@ from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
+from sqlalchemy.engine import make_url
 
 
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[2]
@@ -11,11 +12,13 @@ BACKEND_DIRECTORY = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     APP_NAME: str = "Finance Tracker API"
 
+    DATABASE_URL: str | None = None
+
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
-    DB_NAME: str
-    DB_USER: str
-    DB_PASSWORD: str
+    DB_NAME: str = "finance_tracker"
+    DB_USER: str = "postgres"
+    DB_PASSWORD: str = ""
 
     JWT_SECRET_KEY: str = Field(min_length=64)
     JWT_ALGORITHM: str = "HS256"
@@ -33,6 +36,13 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> URL:
+        if self.DATABASE_URL:
+            return make_url(
+                self.DATABASE_URL
+            ).set(
+                drivername="postgresql+psycopg"
+            )
+
         return URL.create(
             drivername="postgresql+psycopg",
             username=self.DB_USER,

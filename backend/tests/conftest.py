@@ -13,6 +13,11 @@ import app.models
 
 TEST_DATABASE_NAME = "finance_tracker_test"
 
+if settings.DATABASE_URL:
+    raise RuntimeError(
+        "Tests must use the local database configuration"
+    )
+
 test_database_url = settings.database_url.set(
     database=TEST_DATABASE_NAME
 )

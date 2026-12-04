@@ -7,7 +7,7 @@ import {
 
 export const api = axios.create({
   baseURL: environment.apiUrl,
-  timeout: 10000,
+  timeout: 90000,
   headers: {
     "Content-Type": "application/json",
   },
