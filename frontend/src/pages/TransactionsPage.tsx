@@ -1,142 +1,55 @@
-import { useEffect, useState } from "react";
-import { Plus, LoaderCircle } from "lucide-react";
+import { useState } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
+
 import { Button } from "../components/Button";
+import { PageLoader } from "../components/PageLoader";
+import { Pagination } from "../components/Pagination";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { TransactionForm } from "../components/transactions/TransactionForm";
 import { TransactionFilters } from "../components/transactions/TransactionFilters";
 import { TransactionTable } from "../components/transactions/TransactionTable";
-import { getCategories } from "../services/categoryService";
+
+import { useTransactions } from "../hooks/useTransactions";
+
 import {
-  getTransactions,
   createTransaction,
   updateTransaction,
   deleteTransaction,
 } from "../services/transactionService";
-import type { Category } from "../types/category";
+
 import type {
   Transaction,
   TransactionPayload,
-  TransactionFilters as Filters,
 } from "../types/transaction";
 
-const INITIAL_FILTERS: Filters = {
-  category_type: "",
-  category_id: "",
-  start_date: "",
-  end_date: "",
-  search: "",
-};
-
 export function TransactionsPage() {
-  const [transactions, setTransactions] = useState<
-    Transaction[]
-  >([]);
+  const {
+    categories,
+    data,
+    filters,
+    setFilters,
+    setPage,
+    pageSize,
+    changePageSize,
+    resetFilters,
+    refreshTransactions,
+    retry,
+    isLoading,
+    error,
+  } = useTransactions();
 
-  const [categories, setCategories] = useState<
-    Category[]
-  >([]);
+  const [isDeleting, setIsDeleting] =
+    useState(false);
 
-  const [filters, setFilters] = useState<Filters>(
-    INITIAL_FILTERS
-  );
-
-  const [isLoading, setIsLoading] = useState(true);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [error, setError] = useState("");
-  const [refreshCount, setRefreshCount] = useState(0);
-
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] =
+    useState(false);
 
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | undefined>(undefined);
 
   const [deletingTransaction, setDeletingTransaction] =
     useState<Transaction | null>(null);
-
-  useEffect(() => {
-    let isActive = true;
-
-    async function loadData() {
-      setIsLoading(true);
-      setError("");
-
-      try {
-        const [transactionData, categoryData] =
-          await Promise.all([
-            getTransactions(),
-            getCategories(),
-          ]);
-
-        if (isActive) {
-          setTransactions(transactionData);
-          setCategories(categoryData);
-        }
-      } catch {
-        if (isActive) {
-          setError(
-            "No pudimos cargar las transacciones."
-          );
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadData();
-
-    return () => {
-      isActive = false;
-    };
-  }, [refreshCount]);
-
-  const searchTerm = filters.search
-    .trim()
-    .toLowerCase();
-
-  const filteredTransactions = transactions.filter(
-    (transaction) => {
-      const matchesSearch =
-        (transaction.description ?? "")
-          .toLowerCase()
-          .includes(searchTerm) ||
-        transaction.category_name
-          .toLowerCase()
-          .includes(searchTerm);
-
-      const matchesType =
-        !filters.category_type ||
-        transaction.category_type ===
-          filters.category_type;
-
-      const matchesCategory =
-        !filters.category_id ||
-        transaction.category_id ===
-          Number(filters.category_id);
-
-      const matchesStartDate =
-        !filters.start_date ||
-        transaction.date >= filters.start_date;
-
-      const matchesEndDate =
-        !filters.end_date ||
-        transaction.date <= filters.end_date;
-
-      return (
-        matchesSearch &&
-        matchesType &&
-        matchesCategory &&
-        matchesStartDate &&
-        matchesEndDate
-      );
-    }
-  );
-
-  function refreshTransactions() {
-    setRefreshCount((count) => count + 1);
-  }
 
   function openCreateForm() {
     setEditingTransaction(undefined);
@@ -168,6 +81,8 @@ export function TransactionsPage() {
         );
       } else {
         await createTransaction(transaction);
+
+        setPage(1);
 
         toast.success(
           "Transacción registrada correctamente"
@@ -232,7 +147,7 @@ export function TransactionsPage() {
           filters={filters}
           categories={categories}
           onChange={setFilters}
-          onReset={() => setFilters(INITIAL_FILTERS)}
+          onReset={resetFilters}
         />
 
         {error ? (
@@ -240,26 +155,32 @@ export function TransactionsPage() {
             <h3>Ocurrió un error</h3>
             <p>{error}</p>
 
-            <Button onClick={refreshTransactions}>
+            <Button onClick={retry}>
               Reintentar
             </Button>
           </div>
         ) : isLoading ? (
-          <div className="dashboard-loading">
-            <LoaderCircle
-              size={32}
-              className="loading-spinner"
+          <PageLoader
+            message="Cargando transacciones..."
+          />
+        ) : data ? (
+          <>
+            <TransactionTable
+              transactions={data.items}
+              onEdit={openEditForm}
+              onDelete={setDeletingTransaction}
             />
 
-            <p>Cargando transacciones...</p>
-          </div>
-        ) : (
-          <TransactionTable
-            transactions={filteredTransactions}
-            onEdit={openEditForm}
-            onDelete={setDeletingTransaction}
-          />
-        )}
+            <Pagination
+              page={data.page}
+              pageSize={pageSize}
+              total={data.total}
+              totalPages={data.total_pages}
+              onPageChange={setPage}
+              onPageSizeChange={changePageSize}
+            />
+          </>
+        ) : null}
       </section>
 
       {isFormOpen && (

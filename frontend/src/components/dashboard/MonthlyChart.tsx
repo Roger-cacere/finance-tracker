@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ResponsiveContainer,
   BarChart,
   Bar,
   CartesianGrid,
@@ -7,55 +8,60 @@ import {
   YAxis,
   Tooltip,
   Legend,
-  ResponsiveContainer,
 } from "recharts";
+import { PageLoader } from "../PageLoader";
 import type { MonthlySummary } from "../../types/dashboard";
 import {
-  MONTH_NAMES,
   formatCurrency,
   formatCompactCurrency,
+  MONTH_NAMES,
 } from "../../utils/formatters";
 
 interface MonthlyChartProps {
   data: MonthlySummary[];
   year: number;
   onYearChange: (year: number) => void;
+  isLoading: boolean;
+  error: string;
 }
 
 export function MonthlyChart({
   data,
   year,
   onYearChange,
+  isLoading,
+  error,
 }: MonthlyChartProps) {
-  const chartData = data.map((item) => ({
-    month: MONTH_NAMES[item.month - 1],
-    income: Number(item.total_income),
-    expenses: Number(item.total_expenses),
-  }));
-
   const [currentYear] = useState(
-  () => new Date().getFullYear() );
+    () => new Date().getFullYear()
+  );
 
   const availableYears = Array.from(
     { length: 5 },
     (_, index) => currentYear - index
   );
 
+  const chartData = data.map((item) => ({
+    month: MONTH_NAMES[item.month - 1],
+    income: Number(item.total_income),
+    expenses: Number(item.total_expenses),
+  }));
+
   return (
     <section className="dashboard-panel">
       <div className="panel-header">
         <div>
           <h2>Ingresos y gastos</h2>
-          <p>Evolución mensual de tus finanzas</p>
+          <p>Comparación mensual de tus movimientos</p>
         </div>
 
         <select
           className="dashboard-select"
+          aria-label="Seleccionar año"
           value={year}
           onChange={(event) =>
             onYearChange(Number(event.target.value))
           }
-          aria-label="Año del gráfico"
         >
           {availableYears.map((availableYear) => (
             <option
@@ -69,73 +75,90 @@ export function MonthlyChart({
       </div>
 
       <div className="chart-container">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={chartData}
-            margin={{
-              top: 10,
-              right: 8,
-              left: 8,
-              bottom: 0,
-            }}
+        {isLoading ? (
+          <div className="chart-loading">
+            <PageLoader message="Actualizando gráfico..." />
+          </div>
+        ) : error ? (
+          <div className="empty-state" role="alert">
+            <p>{error}</p>
+          </div>
+        ) : (
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
           >
-            <CartesianGrid
-              stroke="var(--color-border)"
-              strokeDasharray="3 3"
-              vertical={false}
-            />
-
-            <XAxis
-              dataKey="month"
-              tick={{ fontSize: 12 }}
-              stroke="var(--color-text-secondary)"
-              axisLine={false}
-              tickLine={false}
-            />
-
-            <YAxis
-              tick={{ fontSize: 11 }}
-              stroke="var(--color-text-secondary)"
-              tickFormatter={formatCompactCurrency}
-              axisLine={false}
-              tickLine={false}
-              width={65}
-            />
-
-            <Tooltip
-              formatter={(value) =>
-                formatCurrency(Number(value ?? 0))
-              }
-              contentStyle={{
-                backgroundColor: "var(--color-surface)",
-                borderColor: "var(--color-border)",
-                borderRadius: 12,
-                color: "var(--color-text)",
+            <BarChart
+              data={chartData}
+              margin={{
+                top: 10,
+                right: 10,
+                left: 0,
+                bottom: 0,
               }}
-              cursor={{
-                fill: "var(--color-surface-hover)",
-              }}
-            />
+            >
+              <CartesianGrid
+                stroke="var(--color-border)"
+                strokeDasharray="3 3"
+                vertical={false}
+              />
 
-            <Legend />
+              <XAxis
+                dataKey="month"
+                tick={{
+                  fill: "var(--color-text-secondary)",
+                  fontSize: 12,
+                }}
+                axisLine={false}
+                tickLine={false}
+              />
 
-            <Bar
-              dataKey="income"
-              name="Ingresos"
-              fill="var(--color-income)"
-              radius={[4, 4, 0, 0]}
-              maxBarSize={24}
-            />
+              <YAxis
+                width={65}
+                tickFormatter={formatCompactCurrency}
+                tick={{
+                  fill: "var(--color-text-secondary)",
+                  fontSize: 11,
+                }}
+                axisLine={false}
+                tickLine={false}
+              />
 
-            <Bar
-              dataKey="expenses"
-              name="Gastos"
-              fill="var(--color-expense)"
-              radius={[4, 4, 0, 0]}
-              maxBarSize={24}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+              <Tooltip
+                formatter={(value) =>
+                  formatCurrency(Number(value ?? 0))
+                }
+                contentStyle={{
+                  backgroundColor: "var(--color-surface)",
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "8px",
+                  color: "var(--color-text)",
+                }}
+                labelStyle={{
+                  color: "var(--color-text)",
+                }}
+              />
+
+              <Legend />
+
+              <Bar
+                dataKey="income"
+                name="Ingresos"
+                fill="var(--color-income)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={24}
+              />
+
+              <Bar
+                dataKey="expenses"
+                name="Gastos"
+                fill="var(--color-expense)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={24}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </section>
   );

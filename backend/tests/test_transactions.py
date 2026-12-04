@@ -56,7 +56,12 @@ def test_list_transactions(
     )
 
     assert response.status_code == 200
-    assert len(response.json()) == 2
+    data = response.json()
+
+    assert len(data["items"]) == 2
+    assert data["total"] == 2
+    assert data["page"] == 1
+    assert data["total_pages"] == 1
 
 
 def test_filter_transactions(
@@ -74,8 +79,11 @@ def test_filter_transactions(
     )
 
     assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["category_type"] == "expense"
+    data = response.json()
+
+    assert data["total"] == 1
+    assert len(data["items"]) == 1
+    assert data["items"][0]["category_type"] == "expense"
 
 
 def test_update_transaction(
@@ -175,10 +183,92 @@ def test_transaction_user_isolation(
     )
 
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json()["items"] == []
+    assert response.json()["total"] == 0
 
 
 def test_transactions_without_token(client):
     response = client.get("/transactions")
 
     assert response.status_code == 401
+
+def test_transaction_pagination(
+    client,
+    authenticated_headers,
+    income_transaction,
+    expense_transaction
+):
+    first_response = client.get(
+        "/transactions",
+        headers=authenticated_headers,
+        params={"page": 1, "page_size": 1}
+    )
+
+    second_response = client.get(
+        "/transactions",
+        headers=authenticated_headers,
+        params={"page": 2, "page_size": 1}
+    )
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 200
+
+    first_page = first_response.json()
+    second_page = second_response.json()
+
+    assert first_page["total"] == 2
+    assert first_page["total_pages"] == 2
+
+    assert len(first_page["items"]) == 1
+    assert len(second_page["items"]) == 1
+
+    assert (
+        first_page["items"][0]["id"]
+        != second_page["items"][0]["id"]
+    )
+
+
+def test_transaction_search(
+    client,
+    authenticated_headers,
+    income_transaction,
+    expense_transaction
+):
+    response = client.get(
+        "/transactions",
+        headers=authenticated_headers,
+        params={"search": "SUPERMARKET"}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total"] == 1
+
+    assert (
+        data["items"][0]["id"]
+        == expense_transaction["id"]
+    )
+
+
+@pytest.mark.parametrize(
+    "parameters",
+    [
+        {"page": 0},
+        {"page_size": 0},
+        {"page_size": 51}
+    ]
+)
+def test_invalid_pagination(
+    client,
+    authenticated_headers,
+    parameters
+):
+    response = client.get(
+        "/transactions",
+        headers=authenticated_headers,
+        params=parameters
+    )
+
+    assert response.status_code == 422

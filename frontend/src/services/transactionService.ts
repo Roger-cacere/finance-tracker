@@ -3,14 +3,19 @@ import type {
   Transaction,
   TransactionPayload,
   TransactionFilters,
+  PaginatedTransactions,
 } from "../types/transaction";
 
 export async function getTransactions(
-  filters?: TransactionFilters
-): Promise<Transaction[]> {
-  const response = await api.get<Transaction[]>(
+  filters?: TransactionFilters,
+  page = 1,
+  pageSize = 10,
+  signal?: AbortSignal
+): Promise<PaginatedTransactions> {
+  const response = await api.get<PaginatedTransactions>(
     "/transactions",
     {
+      signal,
       params: {
         category_type:
           filters?.category_type || undefined,
@@ -23,6 +28,12 @@ export async function getTransactions(
 
         end_date:
           filters?.end_date || undefined,
+
+        search:
+          filters?.search.trim() || undefined,
+
+        page,
+        page_size: pageSize,
       },
     }
   );

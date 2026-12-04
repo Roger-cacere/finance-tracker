@@ -4,6 +4,7 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Query,
     Response,
     status
 )
@@ -15,7 +16,8 @@ from app.schemas.category_schema import CategoryType
 from app.schemas.transaction_schema import (
     TransactionCreate,
     TransactionResponse,
-    TransactionUpdate
+    TransactionUpdate,
+    PaginatedTransactionsResponse
 )
 from app.security.authentication_dependency import get_current_user
 from app.services.category_service import CategoryNotFoundError
@@ -73,16 +75,28 @@ def register_transaction(
 
 @router.get(
     "",
-    response_model=list[TransactionResponse]
+    response_model=PaginatedTransactionsResponse
 )
 def list_transactions(
     category_id: int | None = None,
     category_type: CategoryType | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
+    search: str | None = Query(
+        default=None,
+        max_length=255
+    ),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(
+        default=10,
+        ge=1,
+        le=50
+    ),
     current_user: User = Depends(get_current_user),
-    database_session: Session = Depends(get_database_session)
-) -> list[TransactionResponse]:
+    database_session: Session = Depends(
+        get_database_session
+    )
+) -> PaginatedTransactionsResponse:
     try:
         return get_transactions(
             database_session,
@@ -90,7 +104,10 @@ def list_transactions(
             category_id,
             category_type,
             start_date,
-            end_date
+            end_date,
+            search,
+            page,
+            page_size
         )
 
     except InvalidDateRangeError:

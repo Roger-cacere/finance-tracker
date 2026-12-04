@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,8 @@ from app.schemas.category_schema import CategoryType
 from app.schemas.transaction_schema import (
     TransactionCreate,
     TransactionResponse,
-    TransactionUpdate
+    TransactionUpdate,
+    PaginatedTransactionsResponse
 )
 from app.services.category_service import (
     CategoryNotFoundError,
@@ -121,8 +122,11 @@ def get_transactions(
     category_id: int | None = None,
     category_type: CategoryType | None = None,
     start_date: date | None = None,
-    end_date: date | None = None
-) -> list[TransactionResponse]:
+    end_date: date | None = None,
+    search: str | None = None,
+    page: int = 1,
+    page_size: int = 10
+) -> PaginatedTransactionsResponse:
     if (
         start_date is not None
         and end_date is not None
@@ -160,18 +164,64 @@ def get_transactions(
             Transaction.date <= end_date
         )
 
-    statement = statement.order_by(
-        Transaction.date.desc(),
-        Transaction.id.desc()
+    if search and search.strip():
+        search_term = search.strip()
+
+        statement = statement.where(
+            or_(
+                Transaction.description.icontains(
+                    search_term,
+                    autoescape=True
+                ),
+                Category.name.icontains(
+                    search_term,
+                    autoescape=True
+                )
+            )
+        )
+
+    count_statement = select(
+        func.count()
+    ).select_from(statement.subquery())
+
+    total = database_session.scalar(
+        count_statement
+    ) or 0
+
+    total_pages = (
+        total + page_size - 1
+    ) // page_size
+
+    page = min(page, max(1, total_pages))
+
+    offset = (page - 1) * page_size
+
+    statement = (
+        statement
+        .order_by(
+            Transaction.date.desc(),
+            Transaction.id.desc()
+        )
+        .offset(offset)
+        .limit(page_size)
     )
 
-    results = database_session.execute(statement).all()
+    results = database_session.execute(
+        statement
+    ).all()
 
-    return [
+    items = [
         build_transaction_response(transaction, category)
         for transaction, category in results
     ]
 
+    return PaginatedTransactionsResponse(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages
+    )
 
 def get_transaction_details(
     database_session: Session,

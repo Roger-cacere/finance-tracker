@@ -317,3 +317,19 @@
     gap: 18px;
   }
 }
+
+.chart-loading {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-loading .dashboard-loading {
+  min-height: 0;
+  height: 100%;
+}
+
+.chart-loading .dashboard-loading p {
+  font-size: 13px;
+}

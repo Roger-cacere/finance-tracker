@@ -25,3 +25,11 @@ export interface TransactionFilters {
   end_date: string;
   search: string;
 }
+
+export interface PaginatedTransactions {
+  items: Transaction[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}

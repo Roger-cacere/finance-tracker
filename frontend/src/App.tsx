@@ -1,63 +1,108 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
-  Navigate,
-  Route,
   Routes,
+  Route,
+  Navigate,
 } from "react-router-dom";
 import { Toaster } from "sonner";
+
 import { useTheme } from "./hooks/useTheme";
-import { WelcomePage } from "./pages/WelcomePage";
-import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
-import { DashboardPage } from "./pages/DashboardPage";
-import { TransactionsPage } from "./pages/TransactionsPage";
-import { CategoriesPage } from "./pages/CategoriesPage";
-import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { PublicRoute } from "./routes/PublicRoute";
-import { DashboardLayout } from "./layouts/DashboardLayout";
+import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { PageLoader } from "./components/PageLoader";
+import { WelcomePage } from "./pages/WelcomePage";
+
 import "./App.css";
+
+const LoginPage = lazy(() =>
+  import("./pages/LoginPage").then((module) => ({
+    default: module.LoginPage,
+  }))
+);
+
+const RegisterPage = lazy(() =>
+  import("./pages/RegisterPage").then((module) => ({
+    default: module.RegisterPage,
+  }))
+);
+
+const DashboardLayout = lazy(() =>
+  import("./layouts/DashboardLayout").then((module) => ({
+    default: module.DashboardLayout,
+  }))
+);
+
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((module) => ({
+    default: module.DashboardPage,
+  }))
+);
+
+const TransactionsPage = lazy(() =>
+  import("./pages/TransactionsPage").then((module) => ({
+    default: module.TransactionsPage,
+  }))
+);
+
+const CategoriesPage = lazy(() =>
+  import("./pages/CategoriesPage").then((module) => ({
+    default: module.CategoriesPage,
+  }))
+);
 
 function App() {
   const { theme } = useTheme();
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<PublicRoute />}>
-          <Route path="/" element={<WelcomePage />} />
+      <Suspense
+        fallback={
+          <div className="session-loading">
+            <PageLoader />
+          </div>
+        }
+      >
+        <Routes>
+          <Route element={<PublicRoute />}>
+            <Route path="/" element={<WelcomePage />} />
 
-          <Route path="/login" element={<LoginPage />} />
-
-          <Route
-            path="/register"
-            element={<RegisterPage />}
-          />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<DashboardLayout />}>
             <Route
-              path="/dashboard"
-              element={<DashboardPage />}
+              path="/login"
+              element={<LoginPage />}
             />
 
             <Route
-              path="/transactions"
-              element={<TransactionsPage />}
-            />
-
-            <Route
-              path="/categories"
-              element={<CategoriesPage />}
+              path="/register"
+              element={<RegisterPage />}
             />
           </Route>
-        </Route>
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<DashboardLayout />}>
+              <Route
+                path="/dashboard"
+                element={<DashboardPage />}
+              />
+
+              <Route
+                path="/transactions"
+                element={<TransactionsPage />}
+              />
+
+              <Route
+                path="/categories"
+                element={<CategoriesPage />}
+              />
+            </Route>
+          </Route>
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Routes>
+      </Suspense>
 
       <Toaster
         theme={theme}
