@@ -10,8 +10,11 @@ import { WelcomePage } from "./pages/WelcomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { TransactionsPage } from "./pages/TransactionsPage";
+import { CategoriesPage } from "./pages/CategoriesPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { PublicRoute } from "./routes/PublicRoute";
+import { DashboardLayout } from "./layouts/DashboardLayout";
 import "./App.css";
 
 function App() {
@@ -32,10 +35,22 @@ function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="/dashboard"
-            element={<DashboardPage />}
-          />
+          <Route element={<DashboardLayout />}>
+            <Route
+              path="/dashboard"
+              element={<DashboardPage />}
+            />
+
+            <Route
+              path="/transactions"
+              element={<TransactionsPage />}
+            />
+
+            <Route
+              path="/categories"
+              element={<CategoriesPage />}
+            />
+          </Route>
         </Route>
 
         <Route
